@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Surprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500&family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-sparkle: #ffb6c1;
+            --dark-pink: #ff4d6d;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Prompt', sans-serif;
+            overflow: hidden;
+            background: var(--pink-sparkle);
+        }
+
+        /* พื้นหลังวิบวับ */
+        .sparkle-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ffb6c1, #ffc0cb, #ff69b4, #ffb6c1);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* หน้า Login */
+        #login-screen { display: flex; transition: 0.5s; }
+
+        .bouquet { font-size: 80px; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        input {
+            padding: 12px;
+            font-size: 20px;
+            border-radius: 25px;
+            border: 2px solid white;
+            outline: none;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.4);
+            color: #d63384;
+            font-weight: bold;
+        }
+
+        .btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: var(--dark-pink);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: scale(1.1); background: #ff758c; }
+
+        /* Animation หัวใจแยก */
+        #heart-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .heart-half {
+            position: absolute;
+            top: 50%;
+            font-size: 150px;
+            transition: 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            transform: translateY(-50%);
+        }
+        #heart-left { left: 50%; margin-left: -75px; color: #ff4d6d; }
+        #heart-right { left: 50%; margin-left: -75px; color: #ff4d6d; }
+
+        /* หน้า Postcard */
+        #postcard-screen {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            width: 85%;
+            max-width: 550px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 3px solid #fff;
+        }
+
+        .message {
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.1rem;
+            color: #444;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        /* หน้า Final */
+        #final-screen { display: none; }
+
+        .choco-emoji {
+            font-size: 150px;
+            cursor: pointer;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+            transition: 0.4s;
+            display: inline-block;
+        }
+        .choco-emoji:hover { transform: scale(1.1) rotate(10deg); }
+
+        .hint { color: white; margin-top: 20px; font-size: 0.9rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="sparkle-bg"></div>
+
+<div id="heart-overlay">
+    <div id="heart-left" class="heart-half">❤️</div>
+    <div id="heart-right" class="heart-half">❤️</div>
+</div>
+
+<div id="login-screen" class="container">
+    <div class="bouquet">💐</div>
+    <h2 style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);">Our Special Date</h2>
+    <input type="password" id="passcode" placeholder="ป้อนรหัสผ่าน...">
+    <button class="btn" onclick="checkPasscode()">Unlock</button>
+</div>
+
+<div id="postcard-screen" class="container" style="margin: auto;">
+    <div class="message" id="typing-text"></div>
+    <button class="btn" id="next-btn" style="display: none;" onclick="showFinal()">Next Page ✨</button>
+</div>
+
+<div id="final-screen" class="container">
+    <h2 style="color: white; margin-bottom: 25px;">Something Sweet for You</h2>
+    <div class="choco-emoji" onclick="goToYoutube()">🍫</div>
+    <p class="hint">คลิกที่ช็อกโกแลตเพื่อดูของขวัญชิ้นสุดท้ายนะ!</p>
+</div>
+
+<script>
+    const correctPasscode = "080868";
+    const longMessage = "To my dearest heart... <br><br> Since the day we met on August 8th, my life has changed in the most beautiful way. I am so lucky to have you by my side. You are not just my partner, but my best friend and my greatest happiness. <br><br> Thank you for everything, for your smiles, and for being you. Happy Valentine's Day! I love you more than all the stars in the sky.";
+
+    function checkPasscode() {
+        const input = document.getElementById('passcode').value;
+        if(input === correctPasscode) {
+            startHeartTransition();
+        } else {
+            alert("รหัสผ่านไม่ถูกต้องนะลองใหม่อีกครั้งครับที่รัก ❤️");
+        }
+    }
+
+    function startHeartTransition() {
+        const login = document.getElementById('login-screen');
+        const overlay = document.getElementById('heart-overlay');
+        const hLeft = document.getElementById('heart-left');
+        const hRight = document.getElementById('heart-right');
+
+        login.style.opacity = '0';
+        setTimeout(() => {
+            login.style.display = 'none';
+            overlay.style.display = 'block';
+            
+            // จังหวะหัวใจแยกออก
+            setTimeout(() => {
+                hLeft.style.left = '-150px';
+                hRight.style.left = '110%';
+                
+                // โชว์กระดาษจดหมายตรงกลาง
+                setTimeout(() => {
+                    document.getElementById('postcard-screen').style.display = 'block';
+                    startTyping();
+                }, 800);
+            }, 500);
+        }, 500);
+    }
+
+    function startTyping() {
+        let i = 0;
+        const textElement = document.getElementById('typing-text');
+        function type() {
+            if (i < longMessage.length) {
+                if (longMessage.substring(i, i+4) === "<br>") {
+                    textElement.innerHTML += "<br>";
+                    i += 4;
+                } else {
+                    textElement.innerHTML += longMessage.charAt(i);
+                    i++;
+                }
+                setTimeout(type, 40);
+            } else {
+                document.getElementById('next-btn').style.display = 'inline-block';
+            }
+        }
+        type();
+    }
+
+    function showFinal() {
+        document.getElementById('postcard-screen').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'flex';
+    }
+
+    function goToYoutube() {
+        window.location.href = "https://youtu.be/hWOB5QYcmh0?si=-nJbivAdPMumQ7rr";
+    }
+</script>
+
+</body>
+</html>
